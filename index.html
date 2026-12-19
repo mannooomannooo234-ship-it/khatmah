@@ -46,7 +46,7 @@
   </script>
 
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
@@ -151,6 +151,7 @@
       transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
       z-index: 50;
       pointer-events: none;
+      max-width: 92vw;
     }
 
     .toast.show {
@@ -558,7 +559,7 @@
           <div class="pt-4 border-t border-gray-200/80 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span id="owner-mode-label" class="text-xs font-semibold text-gray-500">
-                وضع الزائر (إعدادات البوت مخفية)
+                وضع الزائر (إعدادات البوت مؤمّنة عبر الوسيط)
               </span>
               <div class="flex items-center gap-2">
                 <button
@@ -601,48 +602,30 @@
               <div class="flex items-center justify-between">
                 <span class="text-sm font-bold text-emeraldDeep">إعدادات بوت تليجرام</span>
                 <span id="tg-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep">
-                  متصل
+                  متصل بالوسيط
                 </span>
               </div>
 
-              <button
-                type="button"
-                onclick="toggleTelegramSettings()"
-                class="text-xs font-semibold text-gray-600 underline cursor-pointer"
-              >
-                إظهار / إخفاء الحقول
-              </button>
+              <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                <input id="tg-auto-send" type="checkbox" class="rounded" onchange="saveAutoSendSetting()" />
+                إرسال تلقائي إلى تليجرام عند التسجيل
+              </label>
 
-              <div id="tg-settings-panel" class="space-y-3">
-                <input id="tg-bot-token" type="text" placeholder="Bot Token" class="soft-input py-2.5 text-sm" />
-                <input id="tg-chat-id" type="text" placeholder="Chat ID" class="soft-input py-2.5 text-sm" />
-                <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                  <input id="tg-auto-send" type="checkbox" class="rounded" />
-                  إرسال تلقائي عند التسجيل
-                </label>
-                <div class="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onclick="saveTelegramSettings()"
-                    class="px-4 py-2.5 rounded-2xl bg-emeraldDeep text-white text-sm font-bold cursor-pointer"
-                  >
-                    حفظ إعدادات البوت
-                  </button>
-                  <button
-                    type="button"
-                    onclick="toggleClearConfirm(true)"
-                    class="px-4 py-2.5 rounded-2xl bg-red-50 text-red-700 border border-red-200 text-sm font-bold cursor-pointer"
-                  >
-                    مسح البيانات
-                  </button>
-                </div>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onclick="toggleClearConfirm(true)"
+                  class="px-4 py-2.5 rounded-2xl bg-red-50 text-red-700 border border-red-200 text-sm font-bold cursor-pointer"
+                >
+                  مسح البيانات المحلية
+                </button>
+              </div>
 
-                <div id="clear-confirm-box" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-red-800">تأكيد مسح جميع البيانات؟</span>
-                  <div class="flex gap-2">
-                    <button type="button" onclick="clearAllEntries()" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer">تأكيد</button>
-                    <button type="button" onclick="toggleClearConfirm(false)" class="px-3 py-1 rounded-lg bg-white text-gray-700 text-xs font-bold cursor-pointer">إلغاء</button>
-                  </div>
+              <div id="clear-confirm-box" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-red-800">تأكيد مسح جميع البيانات؟</span>
+                <div class="flex gap-2">
+                  <button type="button" onclick="clearAllEntries()" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer">تأكيد</button>
+                  <button type="button" onclick="toggleClearConfirm(false)" class="px-3 py-1 rounded-lg bg-white text-gray-700 text-xs font-bold cursor-pointer">إلغاء</button>
                 </div>
               </div>
             </div>
@@ -654,32 +637,71 @@
   </main>
 
   <div id="toast" class="toast" role="status" aria-live="polite">
-    <div class="px-5 py-3 rounded-2xl bg-emeraldDeep text-white text-sm font-semibold shadow-xl">
+    <div id="toast-box" class="px-5 py-3 rounded-2xl bg-emeraldDeep text-white text-sm font-semibold shadow-xl">
       تم التنفيذ
     </div>
   </div>
 
   <script>
+    const WORKER_ENDPOINT = "https://khatmah-bot.mannooemannooo234.workers.dev";
+    const STORAGE_KEY = "khatmah_entries_v1";
+    const SETTINGS_KEY = "khatmah_settings_v1";
+    const OWNER_PASSCODE = "1234"; // غيّره لرمزك الخاص لو تحب
+
+    let duaFontSize = 20;
+    let ownerUnlocked = false;
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById("toast");
+      const box = document.getElementById("toast-box");
+      if (!toast || !box) return;
+      box.textContent = message;
+      box.className = isError
+        ? "px-5 py-3 rounded-2xl bg-red-700 text-white text-sm font-semibold shadow-xl"
+        : "px-5 py-3 rounded-2xl bg-emeraldDeep text-white text-sm font-semibold shadow-xl";
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+    }
+
+    function navigateTo(viewName) {
+      const views = document.querySelectorAll(".view");
+      views.forEach((v) => {
+        v.classList.remove("visible");
+        setTimeout(() => {
+          if (!v.classList.contains("visible")) v.classList.remove("active");
+        }, 180);
+      });
+
+      const target = document.getElementById(`view-${viewName}`);
+      if (!target) return;
+      setTimeout(() => {
+        target.classList.add("active");
+        requestAnimationFrame(() => target.classList.add("visible"));
+      }, 140);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function populateJuzSelects() {
       const juzNames = [
-        'الجزء الأول', 'الجزء الثاني', 'الجزء الثالث', 'الجزء الرابع', 'الجزء الخامس',
-        'الجزء السادس', 'الجزء السابع', 'الجزء الثامن', 'الجزء التاسع', 'الجزء العاشر',
-        'الجزء الحادي عشر', 'الجزء الثاني عشر', 'الجزء الثالث عشر', 'الجزء الرابع عشر', 'الجزء الخامس عشر',
-        'الجزء السادس عشر', 'الجزء السابع عشر', 'الجزء الثامن عشر', 'الجزء التاسع عشر', 'الجزء العشرون',
-        'الجزء الحادي والعشرون', 'الجزء الثاني والعشرون', 'الجزء الثالث والعشرون', 'الجزء الرابع والعشرون', 'الجزء الخامس والعشرون',
-        'الجزء السادس والعشرون', 'الجزء السابع والعشرون', 'الجزء الثامن والعشرون', 'الجزء التاسع والعشرون', 'الجزء الثلاثون',
+        "الجزء الأول", "الجزء الثاني", "الجزء الثالث", "الجزء الرابع", "الجزء الخامس",
+        "الجزء السادس", "الجزء السابع", "الجزء الثامن", "الجزء التاسع", "الجزء العاشر",
+        "الجزء الحادي عشر", "الجزء الثاني عشر", "الجزء الثالث عشر", "الجزء الرابع عشر", "الجزء الخامس عشر",
+        "الجزء السادس عشر", "الجزء السابع عشر", "الجزء الثامن عشر", "الجزء التاسع عشر", "الجزء العشرون",
+        "الجزء الحادي والعشرون", "الجزء الثاني والعشرون", "الجزء الثالث والعشرون", "الجزء الرابع والعشرون", "الجزء الخامس والعشرون",
+        "الجزء السادس والعشرون", "الجزء السابع والعشرون", "الجزء الثامن والعشرون", "الجزء التاسع والعشرون", "الجزء الثلاثون",
       ];
 
-      ['complete-juz', 'excuse-juz'].forEach((selectId) => {
+      ["complete-juz", "excuse-juz"].forEach((selectId) => {
         const select = document.getElementById(selectId);
         if (!select) return;
-        const placeholder = select.querySelector('option[disabled]');
-        select.innerHTML = '';
+        const placeholder = select.querySelector("option[disabled]");
+        select.innerHTML = "";
         if (placeholder) select.appendChild(placeholder);
 
         juzNames.forEach((label, idx) => {
           const num = idx + 1;
-          const opt = document.createElement('option');
+          const opt = document.createElement("option");
           opt.value = `${num} - ${label}`;
           opt.textContent = `${num} - ${label}`;
           select.appendChild(opt);
@@ -687,497 +709,280 @@
       });
     }
 
-    function getTelegramSettings() {
-      const defaults = {
-        token: '',
-        chatId: '',
-        autoSend: false,
-      };
+    function getSettings() {
       try {
-        const saved = JSON.parse(localStorage.getItem('khatmah_telegram') || '{}');
-        return {
-          token: saved.token || defaults.token,
-          chatId: saved.chatId || defaults.chatId,
-          autoSend: saved.autoSend !== undefined ? Boolean(saved.autoSend) : defaults.autoSend,
-        };
-      } catch (err) {
-        return defaults;
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        return { autoSend: s.autoSend !== undefined ? Boolean(s.autoSend) : true };
+      } catch {
+        return { autoSend: true };
       }
     }
 
-    const OWNER_PASSCODE = '2026';
-    const OWNER_SESSION_KEY = 'khatmah_owner_unlocked';
+    function saveAutoSendSetting() {
+      const checked = Boolean(document.getElementById("tg-auto-send")?.checked);
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ autoSend: checked }));
+      showToast("تم حفظ الإعداد");
+    }
 
-    function isOwnerUnlocked() {
+    function getEntries() {
       try {
-        return sessionStorage.getItem(OWNER_SESSION_KEY) === '1';
-      } catch (err) {
-        return false;
-      }
-    }
-
-    function applyOwnerVisibility() {
-      const unlocked = isOwnerUnlocked();
-      const tgSection = document.getElementById('owner-telegram-section');
-      const label = document.getElementById('owner-mode-label');
-      const lockBtn = document.getElementById('owner-lock-btn');
-
-      if (tgSection) tgSection.classList.toggle('hidden', !unlocked);
-      if (label) {
-        label.textContent = unlocked
-          ? 'وضع المالك مفعل (إعدادات البوت ظاهرة)'
-          : 'وضع الزائر (إعدادات البوت مخفية)';
-      }
-      if (lockBtn) lockBtn.classList.toggle('hidden', !unlocked);
-    }
-
-    function toggleOwnerPanel() {
-      const panel = document.getElementById('owner-auth-panel');
-      if (!panel) return;
-      panel.classList.toggle('hidden');
-      applyOwnerVisibility();
-    }
-
-    function unlockOwnerMode() {
-      const input = document.getElementById('owner-passcode-input');
-      const code = (input ? input.value : '').trim();
-
-      if (code !== OWNER_PASSCODE) {
-        showToast('رمز المالك غير صحيح');
-        return;
-      }
-
-      try {
-        sessionStorage.setItem(OWNER_SESSION_KEY, '1');
-      } catch (err) {
-        console.warn('تعذر حفظ حالة المالك:', err);
-      }
-
-      if (input) input.value = '';
-      loadTelegramSettingsUI();
-      const tgPanel = document.getElementById('tg-settings-panel');
-      if (tgPanel) tgPanel.classList.remove('hidden');
-      showToast('تم تفعيل وضع المالك');
-    }
-
-    function lockOwnerMode() {
-      try {
-        sessionStorage.removeItem(OWNER_SESSION_KEY);
-      } catch (err) {
-        console.warn('تعذر إغلاق وضع المالك:', err);
-      }
-
-      const panel = document.getElementById('owner-telegram-section');
-      if (panel) panel.classList.add('hidden');
-      applyOwnerVisibility();
-      showToast('تم إخفاء إعدادات المالك');
-    }
-
-    function loadTelegramSettingsUI() {
-      const settings = getTelegramSettings();
-      const tokenEl = document.getElementById('tg-bot-token');
-      const chatIdEl = document.getElementById('tg-chat-id');
-      const autoEl = document.getElementById('tg-auto-send');
-      const badge = document.getElementById('tg-status-badge');
-
-      if (tokenEl) tokenEl.value = settings.token || '';
-      if (chatIdEl) chatIdEl.value = settings.chatId || '';
-      if (autoEl) autoEl.checked = Boolean(settings.autoSend);
-
-      if (badge) {
-        if (settings.token && settings.chatId) {
-          badge.textContent = 'متصل';
-          badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep';
-        } else {
-          badge.textContent = 'غير متصل';
-          badge.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-500';
-        }
-      }
-      applyOwnerVisibility();
-    }
-
-    let currentView = 'home';
-    function navigateTo(viewName) {
-      if (viewName === currentView) return;
-
-      const fromEl = document.getElementById(`view-${currentView}`);
-      const toEl = document.getElementById(`view-${viewName}`);
-      if (!fromEl || !toEl) return;
-
-      fromEl.classList.remove('visible');
-
-      setTimeout(() => {
-        fromEl.classList.remove('active');
-        toEl.classList.add('active');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-
-        requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            toEl.classList.add('visible');
-          });
-        });
-
-        currentView = viewName;
-      }, 240);
-    }
-
-    let toastTimer = null;
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      if (!toast) return;
-      const box = toast.firstElementChild;
-      if (box) box.textContent = message;
-
-      toast.classList.add('show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2600);
-    }
-
-    function saveEntry(storageKey, entry) {
-      try {
-        const existing = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        existing.push({ ...entry, createdAt: new Date().toISOString() });
-        localStorage.setItem(storageKey, JSON.stringify(existing));
-        updateHomeBadge();
-      } catch (err) {
-        console.warn('تعذر الحفظ المحلي:', err);
-      }
-    }
-
-    function getEntries(storageKey) {
-      try {
-        const data = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        return Array.isArray(data) ? data : [];
-      } catch (err) {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch {
         return [];
       }
     }
 
-    function updateHomeBadge() {
-      const completed = getEntries('khatmah_completed');
-      const excuses = getEntries('khatmah_excuses');
-      const total = completed.length + excuses.length;
-      const badge = document.getElementById('home-total-badge');
-      if (badge) badge.textContent = total;
+    function saveEntry(entry) {
+      const entries = getEntries();
+      entries.push({ ...entry, createdAt: new Date().toISOString() });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      updateCounts();
     }
 
-    function buildSummaryReport() {
-      const completed = getEntries('khatmah_completed');
-      const excuses = getEntries('khatmah_excuses');
+    function buildReportText() {
+      const entries = getEntries();
+      const completed = entries.filter((e) => e.type === "complete");
+      const excuses = entries.filter((e) => e.type === "excuse");
 
-      const lines = ['*تقرير الختمة المباركة*', ''];
+      const lines = [
+        "تقرير الختمة المباركة",
+        `إجمالي المسجل: ${entries.length} (تمت: ${completed.length} | اعتذار: ${excuses.length})`,
+        "",
+      ];
 
-      lines.push(`*تمت الختمة (${completed.length}):*`);
-      if (completed.length === 0) {
-        lines.push('- لا توجد تسجيلات بعد');
-      } else {
-        completed.forEach((item, index) => {
-          const juzLabel = (item.juz || '').split(' - ')[1] || item.juz || '';
-          lines.push(`${index + 1}. ${item.name} - ${juzLabel} - ${item.group}`);
+      if (completed.length) {
+        lines.push("تمت الختمة:");
+        completed.forEach((e, i) => {
+          lines.push(`${i + 1}. ${e.name} — ${e.juz} — جروب: ${e.group}`);
+        });
+        lines.push("");
+      }
+
+      if (excuses.length) {
+        lines.push("الاعتذارات:");
+        excuses.forEach((e, i) => {
+          lines.push(`${i + 1}. ${e.name} — ${e.juz} — جروب: ${e.group} — السبب: ${e.reason}`);
         });
       }
 
-      lines.push('');
-      lines.push(`*بعتذر (${excuses.length}):*`);
-      if (excuses.length === 0) {
-        lines.push('- لا توجد اعتذارات مسجلة');
-      } else {
-        excuses.forEach((item, index) => {
-          const juzLabel = (item.juz || '').split(' - ')[1] || item.juz || '';
-          lines.push(`${index + 1}. ${item.name} - ${juzLabel} - ${item.group} - السبب: ${item.reason}`);
-        });
-      }
+      return lines.join("\n").trim();
+    }
 
-      return {
-        text: lines.join('\n'),
-        completedCount: completed.length,
-        excusesCount: excuses.length,
-        totalCount: completed.length + excuses.length,
-      };
+    function updateCounts() {
+      const entries = getEntries();
+      const completed = entries.filter((e) => e.type === "complete").length;
+      const excuses = entries.filter((e) => e.type === "excuse").length;
+
+      const badge = document.getElementById("home-total-badge");
+      if (badge) badge.textContent = String(entries.length);
+
+      const pill = document.getElementById("summary-count-pill");
+      if (pill) pill.textContent = `${entries.length} مسجل`;
+
+      const cEl = document.getElementById("count-completed");
+      const eEl = document.getElementById("count-excuses");
+      if (cEl) cEl.textContent = String(completed);
+      if (eEl) eEl.textContent = String(excuses);
+
+      const preview = document.getElementById("summary-preview");
+      if (preview) preview.value = buildReportText() || "لا توجد بيانات مسجلة بعد.";
+
+      const waLink = document.getElementById("whatsapp-send-link");
+      if (waLink) {
+        const txt = encodeURIComponent(buildReportText() || "الختمة المباركة");
+        waLink.href = `https://wa.me/?text=${txt}`;
+      }
+    }
+
+    async function sendPayloadToWorker(payload) {
+      const res = await fetch(WORKER_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.description || data.error || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function sendReportToTelegram() {
+      const text = buildReportText();
+      if (!text) {
+        showToast("لا توجد بيانات لإرسالها", true);
+        return;
+      }
+      try {
+        await sendPayloadToWorker({
+          name: "تقرير الختمة",
+          group: "ملخص المجموعة",
+          juz: text,
+        });
+        showToast("تم إرسال التقرير إلى تليجرام بنجاح");
+      } catch (err) {
+        showToast(`فشل إرسال التقرير: ${err.message}`, true);
+      }
     }
 
     function openSummaryView() {
-      renderSummaryView();
-      loadTelegramSettingsUI();
-      toggleClearConfirm(false);
-      navigateTo('summary');
-    }
-
-    function renderSummaryView() {
-      const report = buildSummaryReport();
-      const previewEl = document.getElementById('summary-preview');
-      const countCompletedEl = document.getElementById('count-completed');
-      const countExcusesEl = document.getElementById('count-excuses');
-      const pillEl = document.getElementById('summary-count-pill');
-      const waLink = document.getElementById('whatsapp-send-link');
-
-      if (previewEl) previewEl.value = report.text;
-      if (countCompletedEl) countCompletedEl.textContent = report.completedCount;
-      if (countExcusesEl) countExcusesEl.textContent = report.excusesCount;
-      if (pillEl) pillEl.textContent = `${report.totalCount} مسجل`;
-      if (waLink) {
-        waLink.href = `https://wa.me/?text=${encodeURIComponent(report.text)}`;
-      }
-      updateHomeBadge();
+      updateCounts();
+      navigateTo("summary");
     }
 
     function copyReport() {
-      const previewEl = document.getElementById('summary-preview');
-      if (!previewEl) return;
-      const report = buildSummaryReport();
-      if (report.totalCount === 0) {
-        showToast('لا توجد بيانات لنسخها بعد');
-        return;
-      }
-
-      const textarea = document.createElement('textarea');
-      textarea.value = report.text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-
-      try {
-        document.execCommand('copy');
-        showToast('تم نسخ التقرير بنجاح');
-      } catch (err) {
-        showToast('تعذر النسخ التلقائي');
-      } finally {
-        document.body.removeChild(textarea);
-      }
+      const text = buildReportText();
+      if (!text) return showToast("لا يوجد تقرير لنسخه", true);
+      navigator.clipboard?.writeText(text);
+      showToast("تم نسخ التقرير");
     }
 
     function handleWhatsAppSend(e) {
-      const report = buildSummaryReport();
-      if (report.totalCount === 0) {
+      const text = buildReportText();
+      if (!text) {
         e.preventDefault();
-        showToast('لا توجد بيانات لإرسالها بعد');
+        showToast("لا توجد بيانات لإرسالها عبر واتساب", true);
         return false;
       }
       return true;
     }
 
     function resetFormView(type) {
-      const form = document.getElementById(`form-${type}`);
-      const successBox = document.getElementById(`success-${type}`);
-      if (form) {
-        form.reset();
-        form.classList.remove('hidden');
-      }
-      if (successBox) {
-        successBox.classList.add('hidden');
-      }
+      document.getElementById(`form-${type}`)?.reset();
+      document.getElementById(`form-${type}`)?.classList.remove("hidden");
+      document.getElementById(`success-${type}`)?.classList.add("hidden");
     }
 
-    function toggleTelegramSettings() {
-      const panel = document.getElementById('tg-settings-panel');
-      if (panel) panel.classList.toggle('hidden');
-    }
-
-    function saveTelegramSettings() {
-      const token = (document.getElementById('tg-bot-token').value || '').trim();
-      const chatId = (document.getElementById('tg-chat-id').value || '').trim();
-      const autoSend = document.getElementById('tg-auto-send').checked;
-
-      if (!token || !chatId) {
-        showToast('اكتب Bot Token و Chat ID الأول');
-        return;
-      }
-
-      try {
-        localStorage.setItem('khatmah_telegram', JSON.stringify({ token, chatId, autoSend }));
-        loadTelegramSettingsUI();
-        showToast('تم حفظ إعدادات بوت تليجرام');
-      } catch (err) {
-        showToast('تعذر حفظ الإعدادات');
-      }
-    }
-
-    async function sendToTelegram(text) {
-      const settings = getTelegramSettings();
-      if (!settings.token || !settings.chatId) {
-        return { ok: false, reason: 'missing', description: 'التوكن أو Chat ID غير موجود' };
-      }
-
-      try {
-        const url = `https://api.telegram.org/bot${settings.token}/sendMessage`;
-        const response = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            chat_id: settings.chatId,
-            text: text,
-          }),
-        });
-        const data = await response.json();
-        return { ok: Boolean(data.ok), data, description: data.description || '' };
-      } catch (err) {
-        return { ok: false, reason: 'network', description: 'مشكلة اتصال بالإنترنت أو حظر من المتصفح' };
-      }
-    }
-
-    async function sendReportToTelegram() {
-      const report = buildSummaryReport();
-      if (report.totalCount === 0) {
-        showToast('لا توجد بيانات لإرسالها بعد');
-        return;
-      }
-
-      const settings = getTelegramSettings();
-      if (!settings.token || !settings.chatId) {
-        const panel = document.getElementById('tg-settings-panel');
-        if (panel) panel.classList.remove('hidden');
-        showToast('أضف Bot Token و Chat ID الأول');
-        return;
-      }
-
-      showToast('جاري الإرسال إلى تليجرام...');
-      const result = await sendToTelegram(report.text);
-      if (result.ok) {
-        showToast('تم إرسال التقرير لتليجرام بنجاح');
-      } else {
-        showToast(result.description ? `خطأ: ${result.description}` : 'فشل الإرسال، تأكد من التوكن و Chat ID');
-      }
-    }
-
-    function toggleClearConfirm(show) {
-      const box = document.getElementById('clear-confirm-box');
-      if (!box) return;
-      if (show) {
-        const report = buildSummaryReport();
-        if (report.totalCount === 0) {
-          showToast('القائمة فارغة بالفعل');
-          return;
-        }
-        box.classList.remove('hidden');
-      } else {
-        box.classList.add('hidden');
-      }
-    }
-
-    function clearAllEntries() {
-      try {
-        localStorage.removeItem('khatmah_completed');
-        localStorage.removeItem('khatmah_excuses');
-      } catch (err) {
-        console.warn('تعذر مسح البيانات:', err);
-      }
-      toggleClearConfirm(false);
-      renderSummaryView();
-      showToast('تم مسح جميع البيانات بنجاح');
-    }
-
-    function submitCompleteAndWhatsApp() {
-      const form = document.getElementById('form-complete');
-      if (!form.checkValidity()) {
-        form.reportValidity();
-        return;
-      }
-
-      const name = document.getElementById('complete-name').value.trim();
-      const juz = document.getElementById('complete-juz').value;
-      const group = document.getElementById('complete-group').value.trim();
-
-      saveEntry('khatmah_completed', { name, juz, group });
-
-      const report = buildSummaryReport();
-      const waUrl = `https://wa.me/?text=${encodeURIComponent(report.text)}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-
-      document.getElementById('success-complete-msg').textContent =
-        `تقبل الله منك يا ${name} إتمام (${juz.split(' - ')[1] || juz}) في جروب (${group})، وجعله في ميزان حسناتك.`;
-
-      form.classList.add('hidden');
-      document.getElementById('success-complete').classList.remove('hidden');
-      showToast('تم الحفظ وفتح واتساب');
-    }
-
-    let duaFontSize = 20;
     function changeDuaFontSize(delta) {
-      duaFontSize = Math.min(30, Math.max(16, duaFontSize + delta));
-      const duaEl = document.getElementById('dua-text');
-      if (duaEl) duaEl.style.fontSize = `${duaFontSize}px`;
+      duaFontSize = Math.min(32, Math.max(16, duaFontSize + delta));
+      const el = document.getElementById("dua-text");
+      if (el) el.style.fontSize = `${duaFontSize}px`;
     }
 
     function copyDua() {
-      const duaEl = document.getElementById('dua-text');
-      if (!duaEl) return;
-      const text = duaEl.innerText.trim();
+      const text = document.getElementById("dua-text")?.innerText.trim();
+      if (!text) return;
+      navigator.clipboard?.writeText(text);
+      showToast("تم نسخ دعاء الختمة");
+    }
 
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
+    function toggleOwnerPanel() {
+      document.getElementById("owner-auth-panel")?.classList.toggle("hidden");
+    }
 
-      try {
-        document.execCommand('copy');
-        showToast('تم نسخ دعاء الختمة بنجاح');
-      } catch (err) {
-        showToast('تعذر النسخ التلقائي');
-      } finally {
-        document.body.removeChild(textarea);
+    function unlockOwnerMode() {
+      const input = document.getElementById("owner-passcode-input");
+      if (input?.value !== OWNER_PASSCODE) {
+        showToast("رمز المالك غير صحيح", true);
+        return;
+      }
+      ownerUnlocked = true;
+      document.getElementById("owner-auth-panel")?.classList.add("hidden");
+      document.getElementById("owner-telegram-section")?.classList.remove("hidden");
+      document.getElementById("owner-lock-btn")?.classList.remove("hidden");
+      const autoCheck = document.getElementById("tg-auto-send");
+      if (autoCheck) autoCheck.checked = getSettings().autoSend;
+      showToast("تم فتح إدارة المالك");
+    }
+
+    function lockOwnerMode() {
+      ownerUnlocked = false;
+      document.getElementById("owner-telegram-section")?.classList.add("hidden");
+      document.getElementById("owner-lock-btn")?.classList.add("hidden");
+    }
+
+    function toggleClearConfirm(show) {
+      document.getElementById("clear-confirm-box")?.classList.toggle("hidden", !show);
+    }
+
+    function clearAllEntries() {
+      localStorage.removeItem(STORAGE_KEY);
+      toggleClearConfirm(false);
+      updateCounts();
+      showToast("تم مسح البيانات المحلية");
+    }
+
+    async function submitCompleteEntry(openWaAfter = false) {
+      const name = document.getElementById("complete-name").value.trim();
+      const juz = document.getElementById("complete-juz").value;
+      const group = document.getElementById("complete-group").value.trim();
+
+      if (!name || !juz || !group) {
+        showToast("من فضلك أكمل جميع الحقول", true);
+        return;
+      }
+
+      saveEntry({ type: "complete", name, juz, group });
+
+      let tgMsg = "";
+      if (getSettings().autoSend) {
+        try {
+          await sendPayloadToWorker({ name, group, juz });
+          tgMsg = " وتم إرسالها إلى تليجرام.";
+        } catch (err) {
+          showToast(`تم الحفظ محلياً، لكن فشل إرسال تليجرام: ${err.message}`, true);
+        }
+      }
+
+      document.getElementById("form-complete").classList.add("hidden");
+      document.getElementById("success-complete-msg").textContent =
+        `تم تسجيل إتمام ${juz} باسم ${name} (${group})${tgMsg}`;
+      document.getElementById("success-complete").classList.remove("hidden");
+
+      if (!tgMsg) showToast("تم حفظ التسجيل بنجاح");
+
+      if (openWaAfter) {
+        const msg = encodeURIComponent(`تمت الختمة\nالاسم: ${name}\nالجزء: ${juz}\nالجروب: ${group}`);
+        window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
       }
     }
 
-    function setupForms() {
-      const completeForm = document.getElementById('form-complete');
-      completeForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('complete-name').value.trim();
-        const juz = document.getElementById('complete-juz').value;
-        const group = document.getElementById('complete-group').value.trim();
-
-        saveEntry('khatmah_completed', { name, juz, group });
-
-        const tgSettings = getTelegramSettings();
-        if (tgSettings.autoSend && tgSettings.token && tgSettings.chatId) {
-          const juzLabel = juz.split(' - ')[1] || juz;
-          sendToTelegram(`تمت الختمة\nالاسم: ${name}\nالجزء: ${juzLabel}\nالجروب: ${group}`);
-        }
-
-        document.getElementById('success-complete-msg').textContent =
-          `تقبل الله منك يا ${name} إتمام (${juz.split(' - ')[1] || juz}) في جروب (${group})، وجعله في ميزان حسناتك.`;
-
-        completeForm.classList.add('hidden');
-        document.getElementById('success-complete').classList.remove('hidden');
-      });
-
-      const excuseForm = document.getElementById('form-excuse');
-      excuseForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const name = document.getElementById('excuse-name').value.trim();
-        const juz = document.getElementById('excuse-juz').value;
-        const group = document.getElementById('excuse-group').value.trim();
-        const reason = document.getElementById('excuse-reason').value.trim();
-
-        saveEntry('khatmah_excuses', { name, juz, group, reason });
-
-        const tgSettings = getTelegramSettings();
-        if (tgSettings.autoSend && tgSettings.token && tgSettings.chatId) {
-          const juzLabel = juz.split(' - ')[1] || juz;
-          sendToTelegram(`بعتذر\nالاسم: ${name}\nالجزء: ${juzLabel}\nالجروب: ${group}\nالسبب: ${reason}`);
-        }
-
-        document.getElementById('success-excuse-msg').textContent =
-          `عذرك مقبول يا ${name}، أعانك الله ويسّر أمرك، وتم تسجيل الاعتذار عن (${juz.split(' - ')[1] || juz}) في جروب (${group}).`;
-
-        excuseForm.classList.add('hidden');
-        document.getElementById('success-excuse').classList.remove('hidden');
-      });
+    function submitCompleteAndWhatsApp() {
+      submitCompleteEntry(true);
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      populateJuzSelects();
-      setupForms();
-      updateHomeBadge();
-      applyOwnerVisibility();
+    document.getElementById("form-complete")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitCompleteEntry(false);
     });
+
+    document.getElementById("form-excuse")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("excuse-name").value.trim();
+      const juz = document.getElementById("excuse-juz").value;
+      const group = document.getElementById("excuse-group").value.trim();
+      const reason = document.getElementById("excuse-reason").value.trim();
+
+      if (!name || !juz || !group || !reason) {
+        showToast("من فضلك أكمل جميع الحقول", true);
+        return;
+      }
+
+      saveEntry({ type: "excuse", name, juz, group, reason });
+
+      let tgMsg = "";
+      if (getSettings().autoSend) {
+        try {
+          await sendPayloadToWorker({
+            name,
+            group,
+            juz: `${juz}\nاعتذار — السبب: ${reason}`,
+          });
+          tgMsg = " وتم إرسال الاعتذار إلى تليجرام.";
+        } catch (err) {
+          showToast(`تم الحفظ محلياً، لكن فشل إرسال تليجرام: ${err.message}`, true);
+        }
+      }
+
+      document.getElementById("form-excuse").classList.add("hidden");
+      document.getElementById("success-excuse-msg").textContent =
+        `تم تسجيل اعتذار ${name} عن ${juz}${tgMsg}`;
+      document.getElementById("success-excuse").classList.remove("hidden");
+    });
+
+    populateJuzSelects();
+    updateCounts();
   </script>
 </body>
 </html>
