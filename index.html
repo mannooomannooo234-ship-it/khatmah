@@ -4,985 +4,206 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>الختمة المباركة</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap"
-    rel="stylesheet"
-  />
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            emeraldDeep: '#1B5E4A',
-            emeraldSoft: '#0F766E',
-            goldMuted: '#C5A059',
-            goldLight: '#F7F1E3',
-            creamBg: '#F6F7F4',
-            ink: '#1F2937',
-          },
-          fontFamily: {
-            ios: [
-              '-apple-system',
-              'BlinkMacSystemFont',
-              '"SF Pro Arabic"',
-              '"SF Arabic"',
-              '"Tajawal"',
-              'system-ui',
-              'sans-serif',
-            ],
-            quran: ['"Amiri"', 'serif'],
-          },
-        },
-      },
-    };
-  </script>
-
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Arabic", "SF Arabic", "Tajawal", system-ui, sans-serif;
-      color: #1F2937;
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(27, 94, 74, 0.09) 0%, transparent 45%),
-        radial-gradient(circle at 88% 18%, rgba(197, 160, 89, 0.12) 0%, transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(15, 118, 110, 0.07) 0%, transparent 50%),
-        linear-gradient(160deg, #FBFBF8 0%, #F2F6F3 50%, #F8F5EE 100%);
-      overflow-x: hidden;
-    }
-
-    .glass-card {
-      background: rgba(255, 255, 255, 0.78);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow:
-        0 18px 45px -20px rgba(27, 94, 74, 0.14),
-        0 6px 18px -10px rgba(31, 41, 55, 0.06);
-      border-radius: 24px;
-    }
-
-    .view {
-      display: none;
-      opacity: 0;
-      transform: translateY(18px) scale(0.985);
-      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .view.active {
-      display: block;
-    }
-
-    .view.visible {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .menu-card {
-      transition:
-        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.32s ease;
-    }
-
-    .menu-card:hover {
-      transform: translateY(-4px);
-      box-shadow:
-        0 24px 50px -22px rgba(27, 94, 74, 0.22),
-        0 8px 20px -10px rgba(31, 41, 55, 0.08);
-    }
-
-    .menu-card:active {
-      transform: translateY(-1px) scale(0.985);
-    }
-
-    .soft-input {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.9);
-      border: 1.5px solid rgba(27, 94, 74, 0.14);
-      border-radius: 16px;
-      padding: 14px 16px;
-      font-size: 1rem;
-      color: #1F2937;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
-      outline: none;
-    }
-
-    .soft-input:focus {
-      border-color: #1B5E4A;
-      background: #ffffff;
-      box-shadow: 0 0 0 4px rgba(27, 94, 74, 0.1);
-    }
-
-    @keyframes popIn {
-      0% {
-        opacity: 0;
-        transform: scale(0.92) translateY(10px);
-      }
-      100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-      }
-    }
-
-    .pop-in {
-      animation: popIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      opacity: 0;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-      z-index: 50;
-      pointer-events: none;
-      max-width: 92vw;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
   </style>
 </head>
-<body class="font-ios antialiased selection:bg-emeraldDeep/15 selection:text-emeraldDeep">
-
-  <main class="min-h-screen w-full flex flex-col items-center justify-center px-4 py-8 sm:px-6 sm:py-12">
-    <div class="w-full max-w-xl">
-
-      <!-- 1. الصفحة الرئيسية -->
-      <section id="view-home" class="view active visible">
-        <header class="text-center mb-8 sm:mb-10">
-          <div class="inline-flex items-center justify-center w-16 h-16 rounded-3xl bg-white/80 border border-emeraldDeep/10 shadow-sm mb-4">
-            <svg class="w-8 h-8 text-emeraldDeep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
-              <path d="M17.5 4.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4z" fill="currentColor" stroke="none" />
-            </svg>
-          </div>
-          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-emeraldDeep mb-2">
-            الختمة المباركة
-          </h1>
-          <p class="text-base sm:text-lg text-gray-600 font-medium">
-            تقبّل الله منا ومنكم صالح الأعمال
-          </p>
-        </header>
-
-        <div class="grid gap-4 sm:gap-5">
-          <button
-            type="button"
-            onclick="navigateTo('complete')"
-            class="menu-card glass-card w-full text-right p-5 sm:p-6 flex items-center gap-4 sm:gap-5 border-r-4 border-r-emeraldDeep cursor-pointer focus:outline-none focus:ring-4 focus:ring-emeraldDeep/15"
-          >
-            <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-emeraldDeep text-white flex items-center justify-center shadow-md shadow-emeraldDeep/20">
-              <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" opacity="0.25" />
-                <path d="M8.5 12.5l2.5 2.5 5-5.5" />
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <h2 class="text-xl sm:text-2xl font-bold text-emeraldDeep mb-1">تمت الختمة</h2>
-              <p class="text-sm sm:text-base text-gray-600">سجّل إتمام الجزء الخاص بك بكل سهولة</p>
-            </div>
-            <div class="shrink-0 w-9 h-9 rounded-full bg-emeraldDeep/8 text-emeraldDeep flex items-center justify-center">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onclick="navigateTo('excuse')"
-            class="menu-card glass-card w-full text-right p-5 sm:p-6 flex items-center gap-4 sm:gap-5 border-r-4 border-r-amber-600/70 cursor-pointer focus:outline-none focus:ring-4 focus:ring-amber-600/15"
-          >
-            <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-600/12 text-amber-800 border border-amber-700/15 flex items-center justify-center">
-              <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v4" />
-                <path d="M12 16h.01" />
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <h2 class="text-xl sm:text-2xl font-bold text-amber-900 mb-1">بعتذر</h2>
-              <p class="text-sm sm:text-base text-gray-600">قدّم اعتذارك عن القراءة مع توضيح السبب</p>
-            </div>
-            <div class="shrink-0 w-9 h-9 rounded-full bg-amber-700/10 text-amber-800 flex items-center justify-center">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onclick="navigateTo('dua')"
-            class="menu-card glass-card w-full text-right p-5 sm:p-6 flex items-center gap-4 sm:gap-5 border-r-4 border-r-goldMuted cursor-pointer focus:outline-none focus:ring-4 focus:ring-goldMuted/20"
-          >
-            <div class="shrink-0 w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-goldLight text-goldMuted border border-goldMuted/30 flex items-center justify-center">
-              <svg class="w-7 h-7 sm:w-8 sm:h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-                <path d="M9 7h7M9 11h7" opacity="0.6" />
-              </svg>
-            </div>
-            <div class="flex-1 min-w-0">
-              <h2 class="text-xl sm:text-2xl font-bold text-[#7A5E26] mb-1">دعاء الختمة</h2>
-              <p class="text-sm sm:text-base text-gray-600">دعاء ختم القرآن الكريم كاملاً بخط مريح</p>
-            </div>
-            <div class="shrink-0 w-9 h-9 rounded-full bg-goldMuted/15 text-[#7A5E26] flex items-center justify-center">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </div>
-          </button>
-        </div>
-
-        <div class="mt-5">
-          <button
-            type="button"
-            onclick="openSummaryView()"
-            class="menu-card glass-card w-full p-4 sm:p-5 flex items-center justify-between gap-3 bg-emeraldDeep/5 border border-emeraldDeep/20 hover:border-emeraldDeep/40 cursor-pointer focus:outline-none focus:ring-4 focus:ring-emeraldDeep/15"
-          >
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="shrink-0 w-11 h-11 rounded-2xl bg-emeraldDeep/12 text-emeraldDeep flex items-center justify-center">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M22 2L11 13" />
-                  <path d="M22 2l-7 20-4-9-9-4 20-7z" />
-                </svg>
-              </div>
-              <div class="text-right min-w-0">
-                <span class="block text-base sm:text-lg font-bold text-emeraldDeep">تجميع وإرسال البيانات</span>
-                <span class="block text-xs sm:text-sm text-gray-600">نسخ التقرير أو إرساله عبر واتساب</span>
-              </div>
-            </div>
-            <span
-              id="home-total-badge"
-              class="shrink-0 inline-flex items-center justify-center min-w-[2.25rem] h-8 px-2.5 rounded-full bg-emeraldDeep text-white text-sm font-bold shadow-sm"
-            >
-              0
-            </span>
-          </button>
-        </div>
-
-        <footer class="text-center mt-8 text-xs sm:text-sm text-gray-500">
-          اللهم اجعل القرآن العظيم ربيع قلوبنا ونور صدورنا
-        </footer>
-      </section>
-
-      <!-- 2. صفحة "تمت الختمة" -->
-      <section id="view-complete" class="view">
-        <div class="mb-5">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/80 hover:bg-white border border-gray-200/80 text-ink font-medium shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-            العودة للرئيسية
-          </button>
-        </div>
-
-        <div class="glass-card p-6 sm:p-8">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M8.5 12.5l2.5 2.5 5-5.5" />
-                <circle cx="12" cy="12" r="9" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-2xl font-bold text-emeraldDeep">تسجيل إتمام الختمة</h2>
-              <p class="text-sm text-gray-500">جزاك الله خيراً وتقبّل طاعتك</p>
-            </div>
-          </div>
-
-          <form id="form-complete" class="space-y-4">
-            <div>
-              <label for="complete-name" class="block text-sm font-semibold text-gray-700 mb-1.5">الاسم</label>
-              <input id="complete-name" type="text" required placeholder="اكتب اسمك الكريم" class="soft-input" />
-            </div>
-
-            <div>
-              <label for="complete-juz" class="block text-sm font-semibold text-gray-700 mb-1.5">الجزء</label>
-              <select id="complete-juz" required class="soft-input cursor-pointer">
-                <option value="" disabled selected>اختر الجزء</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="complete-group" class="block text-sm font-semibold text-gray-700 mb-1.5">الجروب</label>
-              <input id="complete-group" type="text" required placeholder="اسم أو رقم الجروب" class="soft-input" />
-            </div>
-
-            <button
-              type="submit"
-              class="w-full mt-2 py-4 rounded-2xl bg-emeraldDeep hover:bg-emeraldSoft text-white font-bold text-lg shadow-lg shadow-emeraldDeep/20 transition-all active:scale-[0.98] cursor-pointer"
-            >
-              تأكيد إتمام الختمة
-            </button>
-
-            <button
-              type="button"
-              onclick="submitCompleteAndWhatsApp()"
-              class="w-full py-3.5 rounded-2xl bg-[#25D366]/12 hover:bg-[#25D366]/20 text-[#128C7E] border border-[#25D366]/30 font-bold text-base flex items-center justify-center gap-2 transition-all active:scale-[0.98] cursor-pointer"
-            >
-              حفظ وإرسال عبر واتساب مباشرة
-            </button>
-          </form>
-
-          <div id="success-complete" class="hidden text-center py-6 pop-in">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-emeraldDeep/10 text-emeraldDeep flex items-center justify-center">
-              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-emeraldDeep mb-2">تقبّل الله منك</h3>
-            <p id="success-complete-msg" class="text-gray-600 leading-relaxed mb-6">
-              تم تسجيل إتمام الختمة بنجاح، وجعله الله في ميزان حسناتك.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-              <button type="button" onclick="resetFormView('complete')" class="px-5 py-3 rounded-2xl bg-emeraldDeep text-white font-semibold hover:bg-emeraldSoft transition cursor-pointer">
-                تسجيل جزء آخر
-              </button>
-              <button type="button" onclick="navigateTo('home')" class="px-5 py-3 rounded-2xl bg-white border border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 transition cursor-pointer">
-                العودة للرئيسية
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 3. صفحة "بعتذر" -->
-      <section id="view-excuse" class="view">
-        <div class="mb-5">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/80 hover:bg-white border border-gray-200/80 text-ink font-medium shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-            العودة للرئيسية
-          </button>
-        </div>
-
-        <div class="glass-card p-6 sm:p-8">
-          <div class="flex items-center gap-3 mb-6">
-            <div class="w-12 h-12 rounded-2xl bg-amber-600/12 text-amber-800 flex items-center justify-center">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M12 8v4" />
-                <path d="M12 16h.01" />
-              </svg>
-            </div>
-            <div>
-              <h2 class="text-2xl font-bold text-amber-900">تقديم اعتذار</h2>
-              <p class="text-sm text-gray-500">أعانك الله ويسّر أمرك</p>
-            </div>
-          </div>
-
-          <form id="form-excuse" class="space-y-4">
-            <div>
-              <label for="excuse-name" class="block text-sm font-semibold text-gray-700 mb-1.5">الاسم</label>
-              <input id="excuse-name" type="text" required placeholder="اكتب اسمك الكريم" class="soft-input" />
-            </div>
-
-            <div>
-              <label for="excuse-juz" class="block text-sm font-semibold text-gray-700 mb-1.5">الجزء</label>
-              <select id="excuse-juz" required class="soft-input cursor-pointer">
-                <option value="" disabled selected>اختر الجزء</option>
-              </select>
-            </div>
-
-            <div>
-              <label for="excuse-group" class="block text-sm font-semibold text-gray-700 mb-1.5">الجروب</label>
-              <input id="excuse-group" type="text" required placeholder="اسم أو رقم الجروب" class="soft-input" />
-            </div>
-
-            <div>
-              <label for="excuse-reason" class="block text-sm font-semibold text-gray-700 mb-1.5">سبب العذر</label>
-              <textarea id="excuse-reason" required rows="3" placeholder="اكتب سبب العذر بإيجاز" class="soft-input resize-none"></textarea>
-            </div>
-
-            <button
-              type="submit"
-              class="w-full mt-2 py-4 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-lg shadow-lg shadow-amber-800/20 transition-all active:scale-[0.98] cursor-pointer"
-            >
-              إرسال الاعتذار
-            </button>
-          </form>
-
-          <div id="success-excuse" class="hidden text-center py-6 pop-in">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-600/12 text-amber-800 flex items-center justify-center">
-              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-            </div>
-            <h3 class="text-2xl font-bold text-amber-900 mb-2">عذرك مقبول</h3>
-            <p id="success-excuse-msg" class="text-gray-600 leading-relaxed mb-6">
-              أعانك الله ويسّر أمرك، ونسأل الله أن يكتب لك أجر النية الصادقة.
-            </p>
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-              <button type="button" onclick="resetFormView('excuse')" class="px-5 py-3 rounded-2xl bg-amber-700 text-white font-semibold hover:bg-amber-800 transition cursor-pointer">
-                إرسال اعتذار آخر
-              </button>
-              <button type="button" onclick="navigateTo('home')" class="px-5 py-3 rounded-2xl bg-white border border-gray-200 text-gray-700 font-semibold hover:bg-gray-50 transition cursor-pointer">
-                العودة للرئيسية
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 4. صفحة "دعاء الختمة" -->
-      <section id="view-dua" class="view">
-        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/80 hover:bg-white border border-gray-200/80 text-ink font-medium shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-            العودة للرئيسية
-          </button>
-
-          <div class="flex items-center gap-1.5 bg-white/80 border border-gray-200/80 rounded-2xl p-1 shadow-sm">
-            <button type="button" onclick="changeDuaFontSize(-2)" class="px-3 py-1.5 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-100 cursor-pointer">أ-</button>
-            <button type="button" onclick="changeDuaFontSize(2)" class="px-3 py-1.5 rounded-xl text-sm font-bold text-gray-700 hover:bg-gray-100 cursor-pointer">أ+</button>
-            <button type="button" onclick="copyDua()" class="px-3 py-1.5 rounded-xl text-sm font-semibold text-emeraldDeep hover:bg-emeraldDeep/10 cursor-pointer">نسخ</button>
-          </div>
-        </div>
-
-        <div class="glass-card p-6 sm:p-8">
-          <h2 class="text-2xl font-bold text-[#7A5E26] text-center mb-5">دعاء ختم القرآن الكريم</h2>
-          <div id="dua-text" class="font-quran text-gray-800 leading-[2.2] text-justify space-y-4" style="font-size: 20px;">
-            <p>اللهم ارحمني بالقرآن واجعله لي إماماً ونوراً وهدىً ورحمة، اللهم ذكّرني منه ما نسيت وعلّمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار، واجعله لي حجةً يا رب العالمين.</p>
-            <p>اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، وأصلح لي آخرتي التي فيها معادي، واجعل الحياة زيادةً لي في كل خير، واجعل الموت راحةً لي من كل شر.</p>
-            <p>اللهم تقبّل ختمتنا هذه، واغفر لنا ولوالدينا ولجميع المسلمين والمسلمات، الأحياء منهم والأموات، برحمتك يا أرحم الراحمين.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 5. صفحة "تجميع وإرسال البيانات" -->
-      <section id="view-summary" class="view">
-        <div class="mb-5">
-          <button
-            type="button"
-            onclick="navigateTo('home')"
-            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white/80 hover:bg-white border border-gray-200/80 text-ink font-medium shadow-sm transition-all active:scale-95 cursor-pointer"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M9 18l6-6-6-6" />
-            </svg>
-            العودة للرئيسية
-          </button>
-        </div>
-
-        <div class="glass-card p-6 sm:p-8 space-y-5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <h2 class="text-2xl font-bold text-emeraldDeep">تجميع وإرسال البيانات</h2>
-              <p class="text-sm text-gray-500">مراجعة التقرير ومشاركته</p>
-            </div>
-            <span id="summary-count-pill" class="px-3 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep text-sm font-bold">
-              0 مسجل
-            </span>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-emeraldDeep/8 p-4 text-center">
-              <div id="count-completed" class="text-2xl font-extrabold text-emeraldDeep">0</div>
-              <div class="text-xs text-gray-600 mt-0.5">تمت الختمة</div>
-            </div>
-            <div class="rounded-2xl bg-amber-600/10 p-4 text-center">
-              <div id="count-excuses" class="text-2xl font-extrabold text-amber-800">0</div>
-              <div class="text-xs text-gray-600 mt-0.5">بعتذر</div>
-            </div>
-          </div>
-
-          <textarea
-            id="summary-preview"
-            readonly
-            rows="8"
-            class="soft-input text-sm leading-relaxed bg-white/80"
-          ></textarea>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <button
-              type="button"
-              onclick="copyReport()"
-              class="py-3.5 rounded-2xl bg-emeraldDeep hover:bg-emeraldSoft text-white font-bold transition cursor-pointer"
-            >
-              نسخ التقرير
-            </button>
-            <a
-              id="whatsapp-send-link"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              onclick="return handleWhatsAppSend(event)"
-              class="py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1fb858] text-white font-bold text-center transition"
-            >
-              إرسال عبر واتساب
-            </a>
-          </div>
-
-          <button
-            type="button"
-            onclick="sendReportToTelegram()"
-            class="w-full py-3.5 rounded-2xl bg-sky-700 hover:bg-sky-800 text-white font-bold transition cursor-pointer"
-          >
-            إرسال التقرير إلى تليجرام
-          </button>
-
-          <!-- إدارة المالك (إعدادات البوت مخفية عن الزائر افتراضياً) -->
-          <div class="pt-4 border-t border-gray-200/80 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span id="owner-mode-label" class="text-xs font-semibold text-gray-500">
-                وضع الزائر (إعدادات البوت مؤمّنة عبر الوسيط)
-              </span>
-              <div class="flex items-center gap-2">
-                <button
-                  type="button"
-                  onclick="toggleOwnerPanel()"
-                  class="text-xs font-bold text-emeraldDeep hover:underline cursor-pointer"
-                >
-                  إدارة المالك
-                </button>
-                <button
-                  id="owner-lock-btn"
-                  type="button"
-                  onclick="lockOwnerMode()"
-                  class="hidden text-xs font-bold text-red-600 hover:underline cursor-pointer"
-                >
-                  إخفاء
-                </button>
-              </div>
-            </div>
-
-            <div id="owner-auth-panel" class="hidden rounded-2xl bg-gray-50/90 border border-gray-200/80 p-4 space-y-3">
-              <div class="flex gap-2">
-                <input
-                  id="owner-passcode-input"
-                  type="password"
-                  placeholder="أدخل رمز المالك"
-                  class="soft-input py-2.5 text-sm"
-                />
-                <button
-                  type="button"
-                  onclick="unlockOwnerMode()"
-                  class="shrink-0 px-4 py-2.5 rounded-2xl bg-emeraldDeep text-white text-sm font-bold cursor-pointer"
-                >
-                  دخول
-                </button>
-              </div>
-            </div>
-
-            <div id="owner-telegram-section" class="hidden rounded-2xl bg-white/90 border border-emeraldDeep/20 p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-emeraldDeep">إعدادات بوت تليجرام</span>
-                <span id="tg-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emeraldDeep/10 text-emeraldDeep">
-                  متصل بالوسيط
-                </span>
-              </div>
-
-              <label class="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-                <input id="tg-auto-send" type="checkbox" class="rounded" onchange="saveAutoSendSetting()" />
-                إرسال تلقائي إلى تليجرام عند التسجيل
-              </label>
-
-              <div class="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onclick="toggleClearConfirm(true)"
-                  class="px-4 py-2.5 rounded-2xl bg-red-50 text-red-700 border border-red-200 text-sm font-bold cursor-pointer"
-                >
-                  مسح البيانات المحلية
-                </button>
-              </div>
-
-              <div id="clear-confirm-box" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-red-800">تأكيد مسح جميع البيانات؟</span>
-                <div class="flex gap-2">
-                  <button type="button" onclick="clearAllEntries()" class="px-3 py-1 rounded-lg bg-red-600 text-white text-xs font-bold cursor-pointer">تأكيد</button>
-                  <button type="button" onclick="toggleClearConfirm(false)" class="px-3 py-1 rounded-lg bg-white text-gray-700 text-xs font-bold cursor-pointer">إلغاء</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
+<body class="min-h-screen bg-[#f4f6f3] text-slate-800">
+  <div class="max-w-2xl mx-auto px-4 py-8">
+    <div class="text-center mb-8">
+      <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl">☾</div>
+      <h1 class="text-3xl font-bold text-emerald-950">الختمة المباركة</h1>
+      <p class="text-slate-600 mt-1">تقبّل الله منا ومنكم صالح الأعمال</p>
     </div>
-  </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite">
-    <div id="toast-box" class="px-5 py-3 rounded-2xl bg-emeraldDeep text-white text-sm font-semibold shadow-xl">
-      تم التنفيذ
+    <div id="homeView" class="space-y-4">
+      <button onclick="openSection('completed')" class="w-full text-right bg-white rounded-2xl p-5 shadow-sm border border-emerald-900/10 flex items-center justify-between hover:border-emerald-600 transition">
+        <div>
+          <div class="text-lg font-bold text-emerald-950">تمت الختمة</div>
+          <div class="text-sm text-slate-500">سجّل إتمام الجزء الخاص بك بكل سهولة</div>
+        </div>
+        <span class="w-10 h-10 rounded-xl bg-emerald-700 text-white flex items-center justify-center">✓</span>
+      </button>
+
+      <button onclick="openSection('apology')" class="w-full text-right bg-white rounded-2xl p-5 shadow-sm border border-amber-900/10 flex items-center justify-between hover:border-amber-600 transition">
+        <div>
+          <div class="text-lg font-bold text-slate-900">بعتذر</div>
+          <div class="text-sm text-slate-500">قدّم اعتذارك عن القراءة مع توضيح السبب</div>
+        </div>
+        <span class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 font-bold flex items-center justify-center">!</span>
+      </button>
+
+      <button onclick="openSection('dua')" class="w-full text-right bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex items-center justify-between hover:border-emerald-600 transition">
+        <div>
+          <div class="text-lg font-bold text-slate-900">دعاء الختمة</div>
+          <div class="text-sm text-slate-500">دعاء ختم القرآن الكريم كاملاً بخط مريح</div>
+        </div>
+        <span class="w-10 h-10 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center">☰</span>
+      </button>
+
+      <button onclick="openOwnerModal()" class="w-full text-right bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center justify-between hover:border-slate-400 transition">
+        <div class="text-sm font-semibold text-slate-700">إعدادات المالك</div>
+        <span class="text-xs text-slate-400">تحقق عبر الخادم</span>
+      </button>
+    </div>
+
+    <div id="formView" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+      <button onclick="goHome()" class="text-sm text-slate-600 mb-4 hover:text-emerald-800">&lt; العودة للرئيسية</button>
+      <h2 id="formTitle" class="text-xl font-bold text-emerald-950 mb-4">تسجيل إتمام الختمة</h2>
+
+      <form id="khatmahForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">الاسم</label>
+          <input id="nameInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="مثال: مؤمن أحمد" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">المجموعة</label>
+          <input id="groupInput" class="w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="مثال: المؤمنين" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">الجزء</label>
+          <input id="juzInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="مثال: الجزء الرابع" />
+        </div>
+        <div id="reasonWrap" class="hidden">
+          <label class="block text-sm font-medium mb-1">سبب الاعتذار</label>
+          <textarea id="reasonInput" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2"></textarea>
+        </div>
+        <button id="submitBtn" type="submit" class="w-full rounded-xl bg-emerald-800 text-white py-2.5 font-semibold hover:bg-emerald-900 transition">
+          إرسال
+        </button>
+      </form>
+      <p id="statusMsg" class="mt-3 text-sm font-medium"></p>
+    </div>
+
+    <div id="duaView" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 leading-8 text-slate-700">
+      <button onclick="goHome()" class="text-sm text-slate-600 mb-4 hover:text-emerald-800">&lt; العودة للرئيسية</button>
+      <h2 class="text-xl font-bold text-emerald-950 mb-3">دعاء الختمة</h2>
+      <p>اللهم ارحمني بالقرآن واجعله لي إماماً ونوراً وهدىً ورحمة، اللهم ذكّرني منه ما نسيت وعلّمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار واجعله لي حجةً يا رب العالمين.</p>
+    </div>
+
+    <div id="ownerView" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-4">
+      <button onclick="goHome()" class="text-sm text-slate-600 hover:text-emerald-800">&lt; العودة للرئيسية</button>
+      <h2 class="text-xl font-bold text-emerald-950">إعدادات المالك</h2>
+
+      <div id="ownerLockBox" class="space-y-3">
+        <label class="block text-sm font-medium">أدخل رمز المالك</label>
+        <input id="ownerCodeInput" type="password" class="w-full rounded-xl border border-slate-300 px-3 py-2" placeholder="أدخل الرمز" />
+        <button onclick="verifyOwner()" class="rounded-xl bg-slate-900 text-white px-4 py-2 text-sm font-semibold">تحقق</button>
+        <p id="ownerMsg" class="text-sm"></p>
+      </div>
+
+      <div id="ownerPanel" class="hidden space-y-2 text-sm text-slate-600">
+        <div class="p-3 rounded-xl bg-emerald-50 text-emerald-900 font-medium">
+          تم التحقق من رمز المالك بنجاح. التوكن والـ Chat ID محفوظان كـ Secrets في Cloudflare Worker.
+        </div>
+        <p>لتعديل التوكن أو الـ Chat ID أو رمز المالك: ادخل على Cloudflare → Workers &amp; Pages → khatmah-bot → Settings → Variables and secrets.</p>
+      </div>
     </div>
   </div>
 
   <script>
-    const WORKER_ENDPOINT = "https://khatmah-bot.mannooemannooo234.workers.dev";
-    const STORAGE_KEY = "khatmah_entries_v1";
-    const SETTINGS_KEY = "khatmah_settings_v1";
-    const OWNER_PASSCODE = "1234"; // غيّره لرمزك الخاص لو تحب
+    const WORKER_ENDPOINT = "https://khatmah-bot.mannooemannooo234.workers.dev/";
+    let currentAction = "completed";
 
-    let duaFontSize = 20;
-    let ownerUnlocked = false;
-
-    function showToast(message, isError = false) {
-      const toast = document.getElementById("toast");
-      const box = document.getElementById("toast-box");
-      if (!toast || !box) return;
-      box.textContent = message;
-      box.className = isError
-        ? "px-5 py-3 rounded-2xl bg-red-700 text-white text-sm font-semibold shadow-xl"
-        : "px-5 py-3 rounded-2xl bg-emeraldDeep text-white text-sm font-semibold shadow-xl";
-      toast.classList.add("show");
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
-    }
-
-    function navigateTo(viewName) {
-      const views = document.querySelectorAll(".view");
-      views.forEach((v) => {
-        v.classList.remove("visible");
-        setTimeout(() => {
-          if (!v.classList.contains("visible")) v.classList.remove("active");
-        }, 180);
-      });
-
-      const target = document.getElementById(`view-${viewName}`);
-      if (!target) return;
-      setTimeout(() => {
-        target.classList.add("active");
-        requestAnimationFrame(() => target.classList.add("visible"));
-      }, 140);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function populateJuzSelects() {
-      const juzNames = [
-        "الجزء الأول", "الجزء الثاني", "الجزء الثالث", "الجزء الرابع", "الجزء الخامس",
-        "الجزء السادس", "الجزء السابع", "الجزء الثامن", "الجزء التاسع", "الجزء العاشر",
-        "الجزء الحادي عشر", "الجزء الثاني عشر", "الجزء الثالث عشر", "الجزء الرابع عشر", "الجزء الخامس عشر",
-        "الجزء السادس عشر", "الجزء السابع عشر", "الجزء الثامن عشر", "الجزء التاسع عشر", "الجزء العشرون",
-        "الجزء الحادي والعشرون", "الجزء الثاني والعشرون", "الجزء الثالث والعشرون", "الجزء الرابع والعشرون", "الجزء الخامس والعشرون",
-        "الجزء السادس والعشرون", "الجزء السابع والعشرون", "الجزء الثامن والعشرون", "الجزء التاسع والعشرون", "الجزء الثلاثون",
-      ];
-
-      ["complete-juz", "excuse-juz"].forEach((selectId) => {
-        const select = document.getElementById(selectId);
-        if (!select) return;
-        const placeholder = select.querySelector("option[disabled]");
-        select.innerHTML = "";
-        if (placeholder) select.appendChild(placeholder);
-
-        juzNames.forEach((label, idx) => {
-          const num = idx + 1;
-          const opt = document.createElement("option");
-          opt.value = `${num} - ${label}`;
-          opt.textContent = `${num} - ${label}`;
-          select.appendChild(opt);
-        });
+    function hideAllViews() {
+      ["homeView", "formView", "duaView", "ownerView"].forEach((id) => {
+        document.getElementById(id).classList.add("hidden");
       });
     }
 
-    function getSettings() {
-      try {
-        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
-        return { autoSend: s.autoSend !== undefined ? Boolean(s.autoSend) : true };
-      } catch {
-        return { autoSend: true };
-      }
+    function goHome() {
+      hideAllViews();
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("statusMsg").textContent = "";
     }
 
-    function saveAutoSendSetting() {
-      const checked = Boolean(document.getElementById("tg-auto-send")?.checked);
-      localStorage.setItem(SETTINGS_KEY, JSON.stringify({ autoSend: checked }));
-      showToast("تم حفظ الإعداد");
-    }
-
-    function getEntries() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-        return Array.isArray(raw) ? raw : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveEntry(entry) {
-      const entries = getEntries();
-      entries.push({ ...entry, createdAt: new Date().toISOString() });
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      updateCounts();
-    }
-
-    function buildReportText() {
-      const entries = getEntries();
-      const completed = entries.filter((e) => e.type === "complete");
-      const excuses = entries.filter((e) => e.type === "excuse");
-
-      const lines = [
-        "تقرير الختمة المباركة",
-        `إجمالي المسجل: ${entries.length} (تمت: ${completed.length} | اعتذار: ${excuses.length})`,
-        "",
-      ];
-
-      if (completed.length) {
-        lines.push("تمت الختمة:");
-        completed.forEach((e, i) => {
-          lines.push(`${i + 1}. ${e.name} — ${e.juz} — جروب: ${e.group}`);
-        });
-        lines.push("");
-      }
-
-      if (excuses.length) {
-        lines.push("الاعتذارات:");
-        excuses.forEach((e, i) => {
-          lines.push(`${i + 1}. ${e.name} — ${e.juz} — جروب: ${e.group} — السبب: ${e.reason}`);
-        });
-      }
-
-      return lines.join("\n").trim();
-    }
-
-    function updateCounts() {
-      const entries = getEntries();
-      const completed = entries.filter((e) => e.type === "complete").length;
-      const excuses = entries.filter((e) => e.type === "excuse").length;
-
-      const badge = document.getElementById("home-total-badge");
-      if (badge) badge.textContent = String(entries.length);
-
-      const pill = document.getElementById("summary-count-pill");
-      if (pill) pill.textContent = `${entries.length} مسجل`;
-
-      const cEl = document.getElementById("count-completed");
-      const eEl = document.getElementById("count-excuses");
-      if (cEl) cEl.textContent = String(completed);
-      if (eEl) eEl.textContent = String(excuses);
-
-      const preview = document.getElementById("summary-preview");
-      if (preview) preview.value = buildReportText() || "لا توجد بيانات مسجلة بعد.";
-
-      const waLink = document.getElementById("whatsapp-send-link");
-      if (waLink) {
-        const txt = encodeURIComponent(buildReportText() || "الختمة المباركة");
-        waLink.href = `https://wa.me/?text=${txt}`;
-      }
-    }
-
-    async function sendPayloadToWorker(payload) {
-      const res = await fetch(WORKER_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.description || data.error || `HTTP ${res.status}`);
-      }
-      return data;
-    }
-
-    async function sendReportToTelegram() {
-      const text = buildReportText();
-      if (!text) {
-        showToast("لا توجد بيانات لإرسالها", true);
+    function openSection(section) {
+      hideAllViews();
+      if (section === "dua") {
+        document.getElementById("duaView").classList.remove("hidden");
         return;
       }
+      currentAction = section;
+      document.getElementById("formView").classList.remove("hidden");
+      document.getElementById("formTitle").textContent =
+        section === "apology" ? "تقديم اعتذار عن القراءة" : "تسجيل إتمام الختمة";
+      document.getElementById("reasonWrap").classList.toggle("hidden", section !== "apology");
+      document.getElementById("statusMsg").textContent = "";
+    }
+
+    function openOwnerModal() {
+      hideAllViews();
+      document.getElementById("ownerView").classList.remove("hidden");
+      document.getElementById("ownerLockBox").classList.remove("hidden");
+      document.getElementById("ownerPanel").classList.add("hidden");
+      document.getElementById("ownerCodeInput").value = "";
+      document.getElementById("ownerMsg").textContent = "";
+    }
+
+    async function verifyOwner() {
+      const code = document.getElementById("ownerCodeInput").value.trim();
+      const msgEl = document.getElementById("ownerMsg");
+      msgEl.className = "text-sm text-slate-600";
+      msgEl.textContent = "جاري التحقق...";
+
       try {
-        await sendPayloadToWorker({
-          name: "تقرير الختمة",
-          group: "ملخص المجموعة",
-          juz: text,
+        const res = await fetch(WORKER_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-Owner-Code": code,
+          },
+          body: JSON.stringify({ action: "verify_owner", ownerCode: code }),
         });
-        showToast("تم إرسال التقرير إلى تليجرام بنجاح");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok || !data.verified) {
+          throw new Error(data.error || "رمز المالك غير صحيح");
+        }
+        document.getElementById("ownerLockBox").classList.add("hidden");
+        document.getElementById("ownerPanel").classList.remove("hidden");
       } catch (err) {
-        showToast(`فشل إرسال التقرير: ${err.message}`, true);
+        msgEl.className = "text-sm text-red-600";
+        msgEl.textContent = err.message;
       }
     }
 
-    function openSummaryView() {
-      updateCounts();
-      navigateTo("summary");
-    }
-
-    function copyReport() {
-      const text = buildReportText();
-      if (!text) return showToast("لا يوجد تقرير لنسخه", true);
-      navigator.clipboard?.writeText(text);
-      showToast("تم نسخ التقرير");
-    }
-
-    function handleWhatsAppSend(e) {
-      const text = buildReportText();
-      if (!text) {
-        e.preventDefault();
-        showToast("لا توجد بيانات لإرسالها عبر واتساب", true);
-        return false;
-      }
-      return true;
-    }
-
-    function resetFormView(type) {
-      document.getElementById(`form-${type}`)?.reset();
-      document.getElementById(`form-${type}`)?.classList.remove("hidden");
-      document.getElementById(`success-${type}`)?.classList.add("hidden");
-    }
-
-    function changeDuaFontSize(delta) {
-      duaFontSize = Math.min(32, Math.max(16, duaFontSize + delta));
-      const el = document.getElementById("dua-text");
-      if (el) el.style.fontSize = `${duaFontSize}px`;
-    }
-
-    function copyDua() {
-      const text = document.getElementById("dua-text")?.innerText.trim();
-      if (!text) return;
-      navigator.clipboard?.writeText(text);
-      showToast("تم نسخ دعاء الختمة");
-    }
-
-    function toggleOwnerPanel() {
-      document.getElementById("owner-auth-panel")?.classList.toggle("hidden");
-    }
-
-    function unlockOwnerMode() {
-      const input = document.getElementById("owner-passcode-input");
-      if (input?.value !== OWNER_PASSCODE) {
-        showToast("رمز المالك غير صحيح", true);
-        return;
-      }
-      ownerUnlocked = true;
-      document.getElementById("owner-auth-panel")?.classList.add("hidden");
-      document.getElementById("owner-telegram-section")?.classList.remove("hidden");
-      document.getElementById("owner-lock-btn")?.classList.remove("hidden");
-      const autoCheck = document.getElementById("tg-auto-send");
-      if (autoCheck) autoCheck.checked = getSettings().autoSend;
-      showToast("تم فتح إدارة المالك");
-    }
-
-    function lockOwnerMode() {
-      ownerUnlocked = false;
-      document.getElementById("owner-telegram-section")?.classList.add("hidden");
-      document.getElementById("owner-lock-btn")?.classList.add("hidden");
-    }
-
-    function toggleClearConfirm(show) {
-      document.getElementById("clear-confirm-box")?.classList.toggle("hidden", !show);
-    }
-
-    function clearAllEntries() {
-      localStorage.removeItem(STORAGE_KEY);
-      toggleClearConfirm(false);
-      updateCounts();
-      showToast("تم مسح البيانات المحلية");
-    }
-
-    async function submitCompleteEntry(openWaAfter = false) {
-      const name = document.getElementById("complete-name").value.trim();
-      const juz = document.getElementById("complete-juz").value;
-      const group = document.getElementById("complete-group").value.trim();
-
-      if (!name || !juz || !group) {
-        showToast("من فضلك أكمل جميع الحقول", true);
-        return;
-      }
-
-      saveEntry({ type: "complete", name, juz, group });
-
-      let tgMsg = "";
-      if (getSettings().autoSend) {
-        try {
-          await sendPayloadToWorker({ name, group, juz });
-          tgMsg = " وتم إرسالها إلى تليجرام.";
-        } catch (err) {
-          showToast(`تم الحفظ محلياً، لكن فشل إرسال تليجرام: ${err.message}`, true);
-        }
-      }
-
-      document.getElementById("form-complete").classList.add("hidden");
-      document.getElementById("success-complete-msg").textContent =
-        `تم تسجيل إتمام ${juz} باسم ${name} (${group})${tgMsg}`;
-      document.getElementById("success-complete").classList.remove("hidden");
-
-      if (!tgMsg) showToast("تم حفظ التسجيل بنجاح");
-
-      if (openWaAfter) {
-        const msg = encodeURIComponent(`تمت الختمة\nالاسم: ${name}\nالجزء: ${juz}\nالجروب: ${group}`);
-        window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener,noreferrer");
-      }
-    }
-
-    function submitCompleteAndWhatsApp() {
-      submitCompleteEntry(true);
-    }
-
-    document.getElementById("form-complete")?.addEventListener("submit", (e) => {
+    document.getElementById("khatmahForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      submitCompleteEntry(false);
-    });
+      const btn = document.getElementById("submitBtn");
+      const statusEl = document.getElementById("statusMsg");
+      btn.disabled = true;
+      statusEl.className = "mt-3 text-sm font-medium text-slate-600";
+      statusEl.textContent = "جاري الإرسال...";
 
-    document.getElementById("form-excuse")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const name = document.getElementById("excuse-name").value.trim();
-      const juz = document.getElementById("excuse-juz").value;
-      const group = document.getElementById("excuse-group").value.trim();
-      const reason = document.getElementById("excuse-reason").value.trim();
+      const payload = {
+        action: currentAction,
+        name: document.getElementById("nameInput").value.trim(),
+        group: document.getElementById("groupInput").value.trim(),
+        juz: document.getElementById("juzInput").value.trim(),
+        reason: document.getElementById("reasonInput").value.trim(),
+      };
 
-      if (!name || !juz || !group || !reason) {
-        showToast("من فضلك أكمل جميع الحقول", true);
-        return;
-      }
-
-      saveEntry({ type: "excuse", name, juz, group, reason });
-
-      let tgMsg = "";
-      if (getSettings().autoSend) {
-        try {
-          await sendPayloadToWorker({
-            name,
-            group,
-            juz: `${juz}\nاعتذار — السبب: ${reason}`,
-          });
-          tgMsg = " وتم إرسال الاعتذار إلى تليجرام.";
-        } catch (err) {
-          showToast(`تم الحفظ محلياً، لكن فشل إرسال تليجرام: ${err.message}`, true);
+      try {
+        const res = await fetch(WORKER_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "فشل الإرسال");
         }
+        statusEl.className = "mt-3 text-sm font-medium text-emerald-700";
+        statusEl.textContent = "تم الإرسال إلى تليجرام بنجاح ✓";
+        e.target.reset();
+      } catch (err) {
+        statusEl.className = "mt-3 text-sm font-medium text-red-600";
+        statusEl.textContent = `خطأ: ${err.message}`;
+      } finally {
+        btn.disabled = false;
       }
-
-      document.getElementById("form-excuse").classList.add("hidden");
-      document.getElementById("success-excuse-msg").textContent =
-        `تم تسجيل اعتذار ${name} عن ${juz}${tgMsg}`;
-      document.getElementById("success-excuse").classList.remove("hidden");
     });
-
-    populateJuzSelects();
-    updateCounts();
   </script>
 </body>
 </html>
